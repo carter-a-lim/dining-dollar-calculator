@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Dining Dollar Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #6EE7B7, #3B82F6);
+            color: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">Dining Dollar Calculator</h1>
+            <p class="text-gray-600 mt-2">Plan your meal spending for the semester with ease.</p>
+        </header>
+
+        <main>
+            <!-- Main Inputs Card -->
+            <div class="card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Your Details</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="dining-dollars" class="block text-sm font-medium text-gray-700">Current Dining Dollars</label>
+                        <input type="number" id="dining-dollars" placeholder="e.g., 1500" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="end-date" class="block text-sm font-medium text-gray-700">Last Day of Semester</label>
+                        <input type="date" id="end-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="meals-per-day" class="block text-sm font-medium text-gray-700">Meals Per Day</label>
+                        <input type="number" id="meals-per-day" placeholder="e.g., 2" value="2" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                     <div>
+                        <label for="buffer" class="block text-sm font-medium text-gray-700">Safety Buffer (%)</label>
+                        <input type="number" id="buffer" placeholder="e.g., 5" value="5" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breaks Card -->
+            <div class="card">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Add Breaks</h2>
+                <p class="text-sm text-gray-500 mb-3">Add any periods you won't be on campus (e.g., winter break).</p>
+                <div id="breaks-container" class="space-y-4">
+                    <!-- Break entries will be added here -->
+                </div>
+                <button id="add-break" class="mt-4 text-indigo-600 hover:text-indigo-800 font-medium text-sm">+ Add Break Period</button>
+            </div>
+
+            <!-- Calculate Button -->
+            <div class="flex justify-center">
+                <button id="calculate-btn" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105">
+                    Calculate My Budget
+                </button>
+            </div>
+            
+            <!-- Results Section -->
+            <div id="results-section" class="mt-8 hidden">
+                 <div class="result-card">
+                    <h2 class="text-2xl font-bold">Your Meal Budget</h2>
+                    <p id="per-meal-result" class="text-5xl font-extrabold my-4">$0.00</p>
+                    <p class="font-medium text-lg">per meal</p>
+                    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left p-4 bg-white/20 rounded-lg">
+                        <div>
+                            <p class="font-semibold">Daily Spending:</p>
+                            <p id="daily-result" class="text-xl font-bold">$0.00</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Weekly Spending:</p>
+                            <p id="weekly-result" class="text-xl font-bold">$0.00</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Days Remaining:</p>
+                            <p id="days-remaining" class="text-xl font-bold">0</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold">Buffer Amount:</p>
+                            <p id="buffer-amount" class="text-xl font-bold">$0.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error Message -->
+            <div id="error-message" class="hidden mt-4 text-center text-red-600 font-medium"></div>
+
+        </main>
+
+        <footer class="text-center text-gray-500 mt-12 mb-4 text-sm">
+            <p>Created to help students budget better. Happy dining!</p>
+        </footer>
+
+    </div>
+
+    <script>
+        const addBreakBtn = document.getElementById('add-break');
+        const breaksContainer = document.getElementById('breaks-container');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resultsSection = document.getElementById('results-section');
+        const errorMessage = document.getElementById('error-message');
+
+        let breakCount = 0;
+
+        // Set min date for date pickers to today
+        document.getElementById('end-date').min = new Date().toISOString().split("T")[0];
+
+        function createBreakEntry() {
+            breakCount++;
+            const breakDiv = document.createElement('div');
+            breakDiv.classList.add('flex', 'items-center', 'space-x-2', 'break-entry');
+            breakDiv.innerHTML = `
+                <input type="date" class="break-start mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" aria-label="Break Start Date">
+                <span class="text-gray-500">to</span>
+                <input type="date" class="break-end mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" aria-label="Break End Date">
+                <button class="remove-break text-red-500 hover:text-red-700">&times;</button>
+            `;
+            breaksContainer.appendChild(breakDiv);
+            
+            const startDateInput = breakDiv.querySelector('.break-start');
+            startDateInput.min = new Date().toISOString().split("T")[0];
+
+            breakDiv.querySelector('.remove-break').addEventListener('click', () => {
+                breakDiv.remove();
+            });
+            
+            startDateInput.addEventListener('change', () => {
+                const endDateInput = breakDiv.querySelector('.break-end');
+                if(startDateInput.value) {
+                    endDateInput.min = startDateInput.value;
+                }
+            });
+        }
+
+        addBreakBtn.addEventListener('click', createBreakEntry);
+
+        calculateBtn.addEventListener('click', () => {
+            // --- INPUT GATHERING ---
+            const diningDollars = parseFloat(document.getElementById('dining-dollars').value);
+            const endDateStr = document.getElementById('end-date').value;
+            const mealsPerDay = parseFloat(document.getElementById('meals-per-day').value);
+            const bufferPercent = parseFloat(document.getElementById('buffer').value) || 0;
+
+            // --- VALIDATION ---
+            if (isNaN(diningDollars) || !endDateStr || isNaN(mealsPerDay) || diningDollars <= 0 || mealsPerDay <= 0) {
+                showError("Please fill in all required fields with valid numbers.");
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Normalize to start of day
+            const endDate = new Date(endDateStr);
+            endDate.setHours(0, 0, 0, 0); // Normalize to start of day
+
+            if (endDate < today) {
+                showError("The end date cannot be in the past.");
+                return;
+            }
+
+            // --- CALCULATIONS ---
+            let totalDays = (endDate - today) / (1000 * 60 * 60 * 24) + 1;
+
+            let breakDays = 0;
+            const breakEntries = document.querySelectorAll('.break-entry');
+            breakEntries.forEach(entry => {
+                const startStr = entry.querySelector('.break-start').value;
+                const endStr = entry.querySelector('.break-end').value;
+                if (startStr && endStr) {
+                    const breakStart = new Date(startStr);
+                    const breakEnd = new Date(endStr);
+                    if (breakEnd >= breakStart) {
+                         // Calculate overlap with the main period
+                        const effectiveStart = Math.max(breakStart, today);
+                        const effectiveEnd = Math.min(breakEnd, endDate);
+                        
+                        if (effectiveEnd >= effectiveStart) {
+                            breakDays += ((effectiveEnd - effectiveStart) / (1000 * 60 * 60 * 24)) + 1;
+                        }
+                    }
+                }
+            });
+
+            const daysToBudget = totalDays - breakDays;
+
+            if (daysToBudget <= 0) {
+                showError("The number of days to budget is zero or less. Check your dates and breaks.");
+                return;
+            }
+            
+            const bufferAmount = diningDollars * (bufferPercent / 100);
+            const spendableDollars = diningDollars - bufferAmount;
+            
+            const totalMeals = daysToBudget * mealsPerDay;
+            const perMealBudget = spendableDollars / totalMeals;
+            const dailyBudget = perMealBudget * mealsPerDay;
+            const weeklyBudget = dailyBudget * 7;
+
+            // --- DISPLAY RESULTS ---
+            hideError();
+            document.getElementById('per-meal-result').textContent = `$${perMealBudget.toFixed(2)}`;
+            document.getElementById('daily-result').textContent = `$${dailyBudget.toFixed(2)}`;
+            document.getElementById('weekly-result').textContent = `$${weeklyBudget.toFixed(2)}`;
+            document.getElementById('days-remaining').textContent = daysToBudget.toFixed(0);
+            document.getElementById('buffer-amount').textContent = `$${bufferAmount.toFixed(2)}`;
+            
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+        });
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+            resultsSection.classList.add('hidden');
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+
+    </script>
+</body>
+</html>
+
